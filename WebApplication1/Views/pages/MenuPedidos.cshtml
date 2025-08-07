@@ -1,0 +1,99 @@
+﻿@model List<WebApplication1.Models.Menu>
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú Pedidos - JOKAVE</title>
+    <link rel="stylesheet" href="~/css/MenuPedidos.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Modal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo">PIZZERIA JOKAVE</div>
+        <a style="text-decoration:none;" asp-controller="Menu" asp-action="MenuC" class="close-btn">X</a>
+    </div>
+    <!--Modal para gestion de mensajes-->
+    <div id="modalPersonalizado" class="modal-overlay">
+        <div class="modal-contenido">
+            <span class="modal-cerrar" onclick="cerrarModal()">&times;</span>
+            <h2 id="modalTitulo">Mensaje</h2>
+            <p id="modalTexto"></p>
+        </div>
+    </div>
+
+
+    <div class="main-container">
+        <div class="menu-section">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Encuentre su producto aquí..." id="searchInput">
+                <button class="search-btn"><i class="fas fa-search"></i></button>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+
+            <div class="menu-grid">
+                <div class="menu-section"></div>
+
+                @if (Model != null)
+                {
+
+                    foreach (var item in Model)
+                    {
+                        <div class="menu-item" data-id="@item.IdProducto" data-price="@item.Precio">
+                            @if (!string.IsNullOrEmpty(item.DireccionImagen))
+                            {
+                                <img src="@Url.Content(item.DireccionImagen)"
+                                     alt="@item.Nombre"
+                                     onerror="this.style.display='none';">
+                            }
+
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">@item.Nombre</div>
+                                <div class="menu-item-price">₡@item.Precio.ToString("N0")</div>
+                                @if (!string.IsNullOrEmpty(item.Descripcion))
+                                {
+                                    <div class="menu-item-desc">@item.Descripcion</div>
+                                }
+                            </div>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <h1>El modelo esta vacio</h1>
+                }
+
+            </div>
+        </div>
+
+        <div class="order-section">
+            <div class="order-header">
+                
+                <div class="order-number">Mesa: <span id="orderNumber">@ViewBag.NumeroMesa</span></div>
+            </div>
+
+            <div class="order-items-container" id="orderItemsContainer">
+
+            </div>
+
+            <div class="order-footer">
+                <div class="order-actions">
+                    <button class="btn btn-order" id="btnOrder"><i class="fas fa-paper-plane"></i> Ordenar</button>
+                    <button class="btn btn-total" id="btnTotal"><i class="fas fa-calculator"></i> Total</button>
+                </div>
+
+                <div class="total-amount">₡0</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/MenuPedidos.js" asp-append-version="true"></script>
+    <script src="~/js/Modal.js" asp-append-version="true"></script>
+    <script src="~/js/EstadoOperacion.js" asp-append-version=" true"></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+﻿@model WebApplication1.Models.Usuario
+@{
+    Layout = null;
+
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Cliente - JOKAVE</title>
+    <link rel="stylesheet" href="~/css/MenuClientes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Modal.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="container">
+        <div id="modalPersonalizado" class="modal-overlay">
+            <div class="modal-contenido">
+                <span class="modal-cerrar" onclick="cerrarModal()">&times;</span>
+                <h2 id="modalTitulo">Mensaje</h2>
+                <p id="modalTexto"></p>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+        {
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    var titulo = "@(TempData["SuccessMessage"] != null ? "Exito" : "Error")";
+                    var mensaje = "@(TempData["SuccessMessage"] ?? TempData["ErrorMessage"])";
+                    mostrarModal(titulo, mensaje);
+                });
+            </script>
+        }
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">🍕</div>
+                <div class="logo-text">PIZZERIA<br>JOKAVE</div>
+            </div>
+            @if (Model != null)
+            {
+                <div class="client-info">@Model.Nombre</div>
+            }
+            else
+            {
+                <div class="client-info">Hola</div>
+            }
+            <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+        </div>
+        <!-- Menu hamburguesa tipo ventana lateral -->
+        <div id="menuHamburguesa">
+            <a asp-controller="Mesa" asp-action="SeleccionarMesa">📋 Seleccionar mesa</a>
+            <a asp-controller="Links" asp-action="ImagenMenu">🏷 Ver el menú</a>
+            <a asp-controller="Menu" asp-action="Pedidos">🔔 Ordenar</a>
+            <a asp-controller="Links" asp-action="AgregarTarjeta">💳 Agregar tarjeta/Saldo</a>
+            <a asp-controller="Links" asp-action="Facturas">🧾 Solicitar cuenta</a>
+            <a asp-controller="Pagos" asp-action="TraerTarjetas">💰 Pagar</a>
+            <a asp-controller="Auth" asp-action="Logout">↗ Salir</a>
+        </div>
+        <div class="section" id="estado-container">
+            <div class="section-title">Estado de su visita</div>
+            <div class="current-status">
+                <span>Estado actual:</span>
+                <div class="status-indicator"></div>
+                <span id="textoEstado"></span>
+            </div>
+
+            <div class="status-timeline" id="statusTimeline">
+                <!-- Los estados seran insertados aqui de froma dinamica -->
+            </div>
+        </div>
+        <!-- Acciones principales -->
+        <div class="section" id="section1">
+            <div class="section-title">Acciones principales</div>
+            <div class="section-subtitle">Gestiona tu experiencia en el restaurante</div>
+
+            <div class="actions-grid">
+                <a asp-controller="Mesa" asp-action="SeleccionarMesa" class="action-btn btn-seleccionar">
+                    <div class="action-icon">📋</div>
+                    <div>Seleccionar mesa</div>
+                </a>
+                <a asp-controller="Links" asp-action="ImagenMenu" class="action-btn btn-menu">
+                    <div class="action-icon">🏷️</div>
+                    <div>Ver el menú</div>
+                </a>
+                <a asp-controller="Menu" asp-action="Pedidos" class="action-btn btn-ordenar">
+                    <div class="action-icon">🔔</div>
+                    <div>Ordenar</div>
+                </a>
+                <a asp-controller="Links" asp-action="AgregarTarjeta" class="action-btn btn-tarjeta">
+                    <div class="action-icon">💳</div>
+                    <div>Agregar tarjeta/Saldo</div>
+                </a>
+                <a asp-controller="Links" asp-action="Facturas" class="action-btn btn-cuenta">
+                    <div class="action-icon">🧾</div>
+                    <div>Solicitar cuenta</div>
+                </a>
+                <a asp-controller="Pagos" asp-action="TraerTarjetas" class="action-btn btn-pagar">
+                    <div class="action-icon">💰</div>
+                    <div>Pagar</div>
+                </a>
+                <a asp-controller="Auth" asp-action="Logout" class="action-btn btn-salir">
+                    <div class="action-icon">↗️</div>
+                    <div>Salir</div>
+                </a>
+            </div>
+        </div>
+
+       
+        <!-- Estado de la orden -->
+        <div class="section">
+            <div class="section-title">Estado de la orden</div>
+
+
+            <div class="order-progress">
+                <div class="progress-item">
+                    <div class="progress-dot" id="dot-1"></div>
+                    <span>Mesero tomando orden</span>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-dot" id="dot-2"></div>
+                    <span>Pedido enviado a cocina</span>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-dot" id="dot-3"></div>
+                    <span>Cocina preparando orden</span>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-dot" id="dot-4"></div>
+                    <span>En camino a la mesa</span>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-dot" id="dot-5"></div>
+                    <span>Orden entregada</span>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-dot" id="dot-6"></div>
+                    <span>Orden finalizada</span>
+                </div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- Emergencias -->
+        <div class="section">
+            <div class="emergency-section">
+                <div class="emergency-left">
+                    <div class="section-title">Notificación de caos</div>
+                    <div id="lista-caos"></div>
+                </div>
+                <div class="emergency-right">
+                    <div class="section-title">Acciones de emergencia</div>
+                    <div class="section-subtitle">Estas opciones estarán disponibles si hay una incidencia de caos en el restaurante</div>
+
+                    <!-- Botón 2: Pedir cuenta de emergencia -->
+                    <form asp-controller="Caos" asp-action="CuentaEmergencia" method="post">
+                        <button class="emergency-btn light" type="submit">
+                            <span class="emergency-icon">👤</span>
+                            <span>Dejar de consumir y pedir cuenta de emergencia</span>
+                        </button>
+                    </form>
+
+                    
+                    <form asp-controller="Caos" asp-action="IrseSInPagar" method="post">
+                        <button style="display: none;" id="emergencia" class="emergency-btn dark" type="submit">
+                            <span class="emergency-icon">🚪</span>
+                            <span>Retirarse sin pagar<br><small>(Solo si ha esperado más de 10 minutos para pagar)</small></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback -->
+        <div class="section">
+            <form asp-controller="Menu" asp-action="EnviarFeedback" method="post">
+                <input type="hidden" name="EstadoAnimo" id="EstadoAnimo" />
+                <input type="hidden" name="Satisfaccion" id="Satisfaccion" />
+
+                <div class="feedback-question">¿Cómo te sientes hoy?</div>
+                <div class="mood-options">
+                    <button type="button" class="mood-btn" data-mood="1">😠</button>
+                    <button type="button" class="mood-btn" data-mood="2">😞</button>
+                    <button type="button" class="mood-btn" data-mood="3">😐</button>
+                    <button type="button" class="mood-btn" data-mood="4">😊</button>
+                    <button type="button" class="mood-btn" data-mood="5">😄</button>
+                </div>
+
+                <div class="feedback-question">¿Cuál es tu nivel de satisfacción?</div>
+                <div class="star-rating">
+                    <span class="star" data-rating="1">★</span>
+                    <span class="star" data-rating="2">★</span>
+                    <span class="star" data-rating="3">★</span>
+                    <span class="star" data-rating="4">★</span>
+                    <span class="star" data-rating="5">★</span>
+                </div>
+
+                <div class="feedback-question">Comparte tu experiencia</div>
+                <textarea class="feedback-textarea" id="Comentarios" name="Comentarios" placeholder="Contanos sobre tu experiencia..."></textarea>
+
+                <button type="submit" class="submit-btn">Enviar Reseña</button>
+            </form>
+        </div>
+    </div>
+    <script src="~/js/EstadoOrden.js" asp-append-version="true"></script>
+    <script src="~/js/MenuClientes.js" asp-append-version="true"></script>
+    <script src="~/js/EstadoVisita.js" asp-append-version="true"></script>
+    <script src="~/js/Modal.js" asp-append-version="true"></script>
+    <script>
+       
+        // feedback
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('EstadoAnimo').value = btn.dataset.mood;
+            });
+        });
+
+        document.querySelectorAll('.star').forEach(star => {
+            star.addEventListener('click', () => {
+                document.getElementById('Satisfaccion').value = star.dataset.rating;
+            });
+        });
+
+    </script>
+    
+    <script src="~/js/EstadoOperacion.js" asp-append-version=" true"></script>
+     <script src="~/js/AlertasCliente.js" asp-append-version=" true"></script>
+</body>
+</html>

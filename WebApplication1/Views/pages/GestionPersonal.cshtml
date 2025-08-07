@@ -1,0 +1,251 @@
+﻿@model WebApplication1.Models.Usuario
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Empleados - JOKAVE</title>
+    <link rel="stylesheet" href="~/css/GestionPersonal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Modal.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a asp-controller="Gerente" asp-action="AsignarOperacion" class="close-btn">×</a>
+            <div class="logo">Restaurante JOKAVE</div>
+            <h1 class="title">Gestión de Empleados</h1>
+        </div>
+        
+        <!--Modal para gestion de mensajes-->
+        <div id="modalPersonalizado" class="modal-overlay">
+            <div class="modal-contenido">
+                <span class="modal-cerrar" onclick="cerrarModal()">&times;</span>
+                <h2 id="modalTitulo">Mensaje</h2>
+                <p id="modalTexto"></p>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+        {
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    var titulo = "@(TempData["SuccessMessage"] != null ? "Exito" : "Error")";
+                    var mensaje = "@(TempData["SuccessMessage"] ?? TempData["ErrorMessage"])";
+                    mostrarModal(titulo, mensaje);
+                });
+            </script>
+        }
+        <div class="main-content">
+        <!-- Estadísticas -->
+        <div style="display:none;" class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number" id="totalEmployees">0</div>
+                <div class="stat-label">Total Empleados</div>
+            </div>
+            <div style="display:none;" class="stat-card">
+                <div class="stat-number" id="activeEmployees">0</div>
+                <div class="stat-label">Activos</div>
+            </div>
+            <div style="display:none;" class="stat-card">
+                <div class="stat-number" id="inactiveEmployees">0</div>
+                <div class="stat-label">Inactivos</div>
+            </div>
+        </div>
+            <!-- Barra de acciones -->
+            <div class="actions-bar">
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Buscar empleado...">
+                    <button class="btn btn-primary" onclick="searchEmployees()">
+                        🔍 Buscar
+                    </button>
+                </div>
+                
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="openCreateModal()">
+                        ➕ Crear Empleado
+                    </button>
+                    <button class="btn btn-warning" id="editBtn" onclick="enableEdit()" disabled>
+                        ✏️ Editar
+                    </button>
+                    
+                        <input style="display:none;" id="Delete_IdEmpleado" name="DocumentoIdentificacion" readonly class="form-input" />
+                        <button type="submit" class="btn btn-danger" id="deleteBtn" onclick="enableDelete()" disabled>
+                        🗑️ Eliminar
+                    </button>
+                    
+                </div>
+            </div>
+
+            <!-- Tabla de empleados -->
+            <div class="table-container">
+                <table class="employees-table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" class="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                            </th>
+                            <th>Foto</th>
+                            <th>Cedula</th>
+                            <th>Nombre</th>
+                            <th>Primer Apellido</th>
+                            <th>Segundo Apellido</th>
+                            <th>Puesto</th>
+                            <th>Teléfono</th>
+                            <th>Email</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody id="employeesTableBody">
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+       
+    </div>
+    <div id="editEmployeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Editar Colaborador</h2>
+                <button class="modal-close" onclick="CerrarModalEdit()">×</button>
+            </div>
+
+            <form id="editEmployeeForm" asp-controller="Usuarios" asp-action="EditarEmpleado" method="post">
+                
+                <div class="form-group">
+                    <label for="Edit_Cedula">Nombre:</label>
+                    <input  id="Edit_IdEmpleado" name="DocumentoIdentificacion" readonly class="form-input" />
+                </div>
+
+                <div class="form-group">
+                <label for="Edit_Nombre">Nombre:</label>
+                <input type="text" id="Edit_Nombre" name="Nombre" required class="form-input" />
+                </div>
+
+                <div class="form-group">
+                <label for="Edit_Apellido1">Apellido 1:</label>
+                <input type="text" id="Edit_Apellido1" name="Apellido1" required class="form-input" />
+                </div>
+
+                <div class="form-group">
+                <label for="Edit_Apellido2">Apellido 2:</label>
+                <input type="text" id="Edit_Apellido2" name="Apellido2" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                <label for="Edit_IdRol">Rol:</label>
+                    <select id="Edit_IdRol" name="IdRol" class="form-select" required>
+                    <option value="2">Chef</option>
+                    <option value="3">Mesero</option>
+                    
+                </select>
+                </div>
+
+                <div class="form-group">
+                <label for="Edit_Telefono">Teléfono:</label>
+                <input type="text" id="Edit_Telefono" name="Telefono" required class="form-input" />
+                </div>
+
+                <div class="form-group">
+                <label for="Edit_Email">Email:</label>
+                <input type="email" id="Edit_Email" name="Email" required class="form-input" />
+                </div>
+
+                <div class="form-group">
+                <label for="Edit_Usuario">Usuario:</label>
+                <input type="text" id="Edit_Usuario" name="Usuario1" required class="form-input" readonly />
+                </div>
+
+               
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" onclick=" CerrarModalEdit()">Cancelar</button>
+
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Modal para crear/editar empleado -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Agregar Colaborador</h2>
+                <button class="modal-close" onclick="CerrarModal()">×</button>
+            </div>
+            
+            <form asp-controller="Usuarios" asp-action="CrearCuentaEmpleado" method="post" id="employeeForm">
+                <div class="form-group">
+                    <label class="form-label" >Cédula</label>
+                    <input name="DocumentoIdentificacion" id="DocumentoIdentificacion"  maxlength="9" class="form-input" required />
+                    
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Nombre">Nombre</label>
+                    <input name="Nombre" id="Nombre" class="form-input" required />
+                    
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" >Primer Apellido</label>
+                    <input name="Apellido1" id="Apellido1" class="form-input" required />
+                    
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" >Segundo Apellido</label>
+                    <input name="Apellido2" id="Apellido2" class="form-input" />
+                    
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" >Puesto</label>
+                    <select name="IdRol" id="IdRol" class="form-select" required>
+                        <option value="">-- Selecciona un Rol --</option>
+                        <option value="2">Chef</option>
+                        <option value="3">Mesero</option>
+                    </select>
+                    
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Telefono">Teléfono</label>
+                    <input name="Telefono" id="Telefono" class="form-input" required />
+                    <span asp-validation-for="Telefono" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Email">Email</label>
+                    <input name="Email" id="Email" type="email" class="form-input" required />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Usuario1">Nombre de Usuario</label>
+                    <input asp-for="Usuario1" class="form-input" required />
+                    <span asp-validation-for="Usuario1" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Password">Contraseña</label>
+                    <input asp-for="Password" type="password" class="form-input" required />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" onclick="CerrarModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/js/GestionPersonal.js" asp-append-version="true"></script>
+    <script src="~/js/Modal.js" asp-append-version="true"></script>
+</body>
+</html>

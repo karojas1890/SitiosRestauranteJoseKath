@@ -1,0 +1,88 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/css/RecuperarContra.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/Modal.css" asp-append-version="true" />
+    <title>Recuperar Contraseña - JOKAVE</title>
+    
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="logo-text">Restaurante</div>
+            <div class="logo-subtitle">JOKAVE</div>
+        </div>
+        <!--Modal para gestion de mensajes-->
+        <div id="modalPersonalizado" class="modal-overlay">
+            <div class="modal-contenido">
+                <span class="modal-cerrar" onclick="cerrarModal()">&times;</span>
+                <h2 id="modalTitulo">Mensaje</h2>
+                <p id="modalTexto"></p>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+        {
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    var titulo = "@(TempData["SuccessMessage"] != null ? "Exito" : "Error")";
+                    var mensaje = "@(TempData["SuccessMessage"] ?? TempData["ErrorMessage"])";
+                    mostrarModal(titulo, mensaje);
+                });
+            </script>
+        }
+        <!-- Estado inicial -->
+        <div class="initial-state" id="initialState">
+            <div class="icon-container">
+                <div class="icon">🔐</div>
+            </div>
+
+            <h1 class="title">Recuperar Contraseña</h1>
+            
+
+            <div class="info-message">
+                <strong>💡 Información:</strong> Ingresa tu correo electronico para restablecer la contrseña.
+            </div>
+
+            <form asp-controller="Auth" asp-action="RecuperarContrasena" id="recoveryForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">Correo electrónico</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           class="form-input"
+                           placeholder="correo@ejemplo.com"
+                           required>
+                    <div class="error-message" id="emailError"></div>
+                    <div class="success-message" id="emailSuccess"></div>
+                </div>
+                <button type="submit" class="primary-btn" id="sendBtn">
+                    Procesar
+                </button>
+                
+            </form>
+
+            <a style="text-decoration:none;" class="secondary-btn" asp-controller="Home" asp-action="Index" >
+                <span class="btn-icon">←</span>
+                <span>Volver al inicio de sesión</span>
+            </a>
+
+            
+        </div>
+
+       
+
+           
+
+            
+        </div>
+
+    <script src="~/js/Modal.js" asp-append-version="true"></script>
+    <script src="~/js/RecuperarContra.js" asp-append-version="true"></script>
+</body>
+</html>

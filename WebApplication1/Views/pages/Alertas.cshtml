@@ -1,0 +1,150 @@
+﻿@model List<WebApplication1.Models.ViewModels.AlertaCaosViewModel>
+@{
+    ViewData["Title"] = "Alertas";
+    
+}
+<link rel="stylesheet" href="~/css/Modal.css" asp-append-version="true" />
+<!--Modal para gestion de mensajes-->
+<div id="modalPersonalizado" class="modal-overlay">
+    <div class="modal-contenido">
+        <span class="modal-cerrar" onclick="cerrarModal()">&times;</span>
+        <h2 id="modalTitulo">Mensaje</h2>
+        <p id="modalTexto"></p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var titulo = "@(TempData["SuccessMessage"] != null ? "Exito" : "Error")";
+            var mensaje = "@(TempData["SuccessMessage"] ?? TempData["ErrorMessage"])";
+            mostrarModal(titulo, mensaje);
+        });
+    </script>
+}
+
+<div class="alerts-view">
+        <div class="alerts-grid">
+        <div class="alerts-section">
+            @foreach (var alerta in Model)
+            {
+                var nivel = alerta.ImpactoActual >= 90 ? "critical" :
+                alerta.ImpactoActual >= 60 ? "high" :
+                alerta.ImpactoActual >= 30 ? "medium" : "low";
+
+                <div class="alert-card @nivel" onclick="mostrarDetalle(@alerta.IdIncidente)">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <h3>@alerta.NombreCaos</h3>
+                        <span class="alert-level">@nivel.ToUpperInvariant()</span>
+                        <span class="alert-date">@alerta.HoraSuceso.ToString("g")</span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="crisis-detail" id="detalle-crisis">
+            <h2>Detalle de crisis</h2>
+            <p class="crisis-subtitle">Selecciona una alerta para ver los detalles.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const alertas = @Html.Raw(Json.Serialize(Model));
+
+        let accionSeleccionada = null;
+
+        function mostrarDetalle(id) {
+            const alerta = alertas.find(a => a.idIncidente === id);
+            if (!alerta) return;
+
+            const nivelColor = alerta.impactoActual >= 90 ? '#ff4444' :
+                alerta.impactoActual >= 60 ? '#ffaa00' :
+                    alerta.impactoActual >= 30 ? '#66ccff' : '#9ACD32';
+
+            // Renderizar acciones con data-id y clase para selección
+            const accionesHtml = alerta.acciones?.length > 0
+
+                ? `<select class="SelectA" id="select-acciones-${alerta.idIncidente}" onchange="seleccionarAccion(this.value)">
+                    <option value="">-- Selecciona una acción --</option>
+        
+                            ${alerta.acciones.map(a => `
+                    
+                        <option value="${a.idAccion}">
+                            ${a.nombre} (Efecto: ${a.efecto === 3 ? "Alto" : a.efecto === 2 ? "Medio" : "Bajo"})
+                        </option>
+                    `).join('')}
+               </select>`
+                : '<p>No hay acciones disponibles.</p>'; 
+
+            document.getElementById('detalle-crisis').innerHTML = `
+                <h2>Detalle de crisis</h2>
+                <p class="crisis-subtitle">${alerta.nombreCaos}</p>
+                <div class="impact-section">
+                    <label>Nivel de Impacto</label>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${alerta.impactoActual}%; background-color: ${nivelColor};"></div>
+                        <span class="progress-text">${alerta.impactoActual}%</span>
+                    </div>
+                </div>
+                <div class="economic-loss">
+                    <label>Pérdida económica estimada</label>
+                    <div class="loss-amount">₡${alerta.perdidaEconomicaEstimada.toLocaleString()}</div>
+                </div>
+                <div class="actions-section">
+                    <h3>Acciones Disponibles</h3>
+                    ${accionesHtml}
+                    <button class="execute-btn" onclick="ejecutarAccion(${alerta.idIncidente})">Ejecutar Acción</button>
+
+                </div>
+            `;
+        }
+
+        function seleccionarAccion(idAccion) {
+
+            accionSeleccionada = idAccion ? parseInt(idAccion) : null;
+        }
+
+        async function ejecutarAccion(idIncidente) {
+            if (!accionSeleccionada) {
+                mostrarModal("Por favor seleccione una accion antes de ejecutar.");
+                return;
+            }
+
+            const data = {
+                
+                idIncidente: idIncidente,
+                idAccion: accionSeleccionada,
+            };
+
+            try {
+                //https://tiusr24pl.cuc-carrera-ti.ac.cr/jokave/Gerente/RegistrarAccion
+                //local '/Gerente/RegistrarAccion'
+                const response = await fetch('https://tiusr24pl.cuc-carrera-ti.ac.cr/jokave/Gerente/RegistrarAccion', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                       
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    mostrarModal(`Acción registrada con éxito.`);
+                } else {
+                    mostrarModal('Error al registrar acción: ' + result.message);
+                }
+            } catch (error) {
+                mostrarModal('Error en la solicitud: ' + error.message);
+            }
+        }
+
+    </script>
+    <script src="~/js/Modal.js" asp-append-version="true"></script>
+}

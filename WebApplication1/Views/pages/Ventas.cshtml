@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Ventas";
+}
+
+<div class="sales-view">
+    <div class="tabs">
+        <button class="tab" data-tab="diario">Diario</button>
+        <button class="tab active" data-tab="semanal">Semanal</button>
+        <button class="tab" data-tab="mensual">Mensual</button>
+    </div>
+
+    <div class="sales-metrics">
+        <div class="sales-metric-card">
+            <h3>Ventas Totales</h3>
+            <div class="metric-value large" id="totalVentas">₡0</div>
+        </div>
+        <div class="sales-metric-card">
+            <h3>Órdenes procesadas</h3>
+            <div class="metric-value large" id="ordenesProcesadas">0</div>
+        </div>
+        <div class="sales-metric-card">
+            <h3>Promedio por factura</h3>
+            <div class="metric-value large" id="promedioFactura">₡0</div>
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <h2>Distribución de ventas por producto</h2>
+        <p class="chart-subtitle">Distribución de ventas por tipo de producto</p>
+        <div class="chart-container">
+            <canvas id="salesChart" width="400" height="400"></canvas>
+        </div>
+       @*  <div class="chart-legend" id="chartLegend"></div> *@
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   
+}
+
+<script src="~/js/Ventas.js" asp-append-version="true"></script>
+<script src="~/js/Modal.js" asp-append-version="true"></script>
+

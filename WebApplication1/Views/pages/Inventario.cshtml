@@ -1,0 +1,84 @@
+﻿
+@model WebApplication1.Models.ViewModels.InventarioViewModels.InventarioViewModel
+
+@{
+    ViewData["Title"] = "Inventario";
+}
+
+<div class="inventory-view">
+    <div class="tabs">
+        <button class="tab active" data-tab="materia-prima">Materia Prima</button>
+        <button class="tab" data-tab="activos">Activos</button>
+    </div>
+
+    <div id="materia-prima-content" class="tab-content active">
+        <h2>Materia Prima</h2>
+        <div class="inventory-list">
+            @foreach (var insumo in Model.Insumos)
+            {
+                // Calcular si está bajo stock comparando con CantidadMinima
+                bool bajoStock = insumo.CantidadMinima.HasValue && insumo.CantidadDisponible <= insumo.CantidadMinima.Value;
+                var badgeClass = !insumo.Estado ? "critical" : (bajoStock ? "low-stock" : "normal");
+                var badgeText = !insumo.Estado ? "Desabastecido" : (bajoStock ? "Bajo Stock" : "Abastecido");
+
+                <div class="inventory-item-card">
+                    <div class="item-info">
+                        <h3>@insumo.Nombre</h3>
+                        <p>@insumo.CantidadDisponible @(" " + (insumo.CantidadDisponible == 1 ? "unidad" : "unidades")) disponibles</p>
+                    </div>
+                    <span class="status-badge @badgeClass">@badgeText</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div id="activos-content" class="tab-content" style="display:none;">
+        <h2>Activos</h2>
+        <div class="inventory-list">
+            @foreach (var activo in Model.Activos)
+            {
+                string badgeClass = activo.Estado switch
+                {
+                    1 => "operational",
+                    2 => "damaged",
+                    3 => "repaired",
+                    4 => "inactive",
+                    _ => "unknown"
+                };
+
+                string badgeText = activo.Estado switch
+                {
+                    1 => "Operativo",
+                    2 => "Dañado",
+                    3 => "Reparado",
+                    4 => "Inactivo",
+                    _ => "Desconocido"
+                };
+
+                <div class="inventory-item-card">
+                    <div class="item-info">
+                        <h3>@activo.Nombre</h3>
+                        <p>@badgeText</p>
+                    </div>
+                    <span class="status-badge @badgeClass">@badgeText</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+       
+        document.querySelectorAll('.tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+
+                const tab = btn.getAttribute('data-tab');
+                document.querySelector('#materia-prima-content').style.display = tab === 'materia-prima' ? 'block' : 'none';
+                document.querySelector('#activos-content').style.display = tab === 'activos' ? 'block' : 'none';
+            });
+        });
+    </script>
+}

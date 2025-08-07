@@ -1,0 +1,256 @@
+﻿@{
+    var tiempo = TempData["TiempoRestante"] as int?;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Dashboard Gerencial JOKAVE</title>
+    <link rel="stylesheet" href="~/css/InicioOperecion.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/SideBar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mainContent.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Alertas.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Inventario.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Personal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ResumenGeneral.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Ventas.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Clientes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WebApplication1.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Modal.css" asp-append-version="true" />
+</head>
+<body>
+    <!--Modal para gestion de mensajes-->
+    <div id="modalPersonalizado" class="modal-overlay">
+        <div class="modal-contenido">
+            <span class="modal-cerrar" onclick="cerrarModal()">&times;</span>
+            <h2 id="modalTitulo">Mensaje</h2>
+            <p id="modalTexto"></p>
+        </div>
+      
+    </div>
+
+    @if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                var titulo = "@(TempData["SuccessMessage"] != null ? "Exito" : "Error")";
+                var mensaje = "@(TempData["SuccessMessage"] ?? TempData["ErrorMessage"])";
+                mostrarModal(titulo, mensaje);
+            });
+        </script>
+    }
+    <div class="dashboard-container">
+        <header>
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="logo-section">
+                    <div class="logo-icon">🍕</div>
+                    <span class="logo-text">Gerente del restaurante</span>
+                    <div class="brand-logo">JOKAVE</div>
+                   
+                </div>
+
+                <nav class="nav-menu">
+                    <a asp-controller="Gerente" asp-action="AsignarOperacion" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "InicioOperaciones" ? "active" : "")">
+                        <span class="nav-icon">👥</span>
+                        <span>Asignación e inicio Operación</span>
+                    </a>
+                    <a asp-controller="Gerente" asp-action="ResumenGeneral" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "ResumenGeneral" ? "active" : "")">
+                        <span class="nav-icon">📊</span>
+                        <span>Resumen General</span>
+                    </a>
+                    <a asp-controller="Gerente" asp-action="Personal" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "Personal" ? "active" : "")">
+                        <span class="nav-icon">👨‍🍳</span>
+                        <span>Personal</span>
+                    </a>
+                    <a asp-controller="Gerente" asp-action="Inventario" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "Inventario" ? "active" : "")">
+                        <span class="nav-icon">📦</span>
+                        <span>Inventario</span>
+                    </a>
+                    <a asp-controller="Gerente" asp-action="Ventas" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "Ventas" ? "active" : "")">
+                        <span class="nav-icon">💰</span>
+                        <span>Ventas</span>
+                    </a>
+                    <a asp-controller="Gerente" asp-action="Clientes" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "Clientes" ? "active" : "")">
+                        <span class="nav-icon">👥</span>
+                        <span>Clientes</span>
+                    </a>
+                    <a asp-controller="Gerente" asp-action="Alertas" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "Alertas" ? "active" : "")">
+                        <span class="nav-icon">⚠️</span>
+                        <span>Alertas</span>
+                    </a>
+                    <a asp-controller="Links" asp-action="GestionPersonal" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "InicioOperaciones" ? "active" : "")">
+                        <span class="nav-icon">👥</span>
+                        <span>Gestion de Personal</span>
+                    </a>
+                    <a asp-controller="Auth" asp-action="LogoutGerente" class="nav-item @(ViewContext.RouteData.Values["Action"].ToString() == "InicioOperaciones" ? "active" : "")">
+                        <span class="nav-icon">↗️</span>
+                        <span>Salir</span>
+                    </a>
+                </nav>
+            </aside>
+        </header>
+
+        <div class="container">
+            <header class="header">
+                <div class="header-content">
+                    <h1>Dashboard Gerencial</h1>
+                    <p id="date-time" class="date-time"></p>
+                </div>
+                @* <div class="header-logo">JOKAVE</div> *@
+                <div class="countdown-container" style="margin-top: 20px;">
+                    <h3>Tiempo restante:</h3>
+                    <div id="countdown" class="countdown-timer"
+                         data-tiempo="@((tiempo.HasValue && tiempo.Value > 0) ? tiempo.Value : 0)"
+                         style="font-size: 20px;">
+                        00:00
+                    </div>
+                </div>
+            </header>
+
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+   
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/Sidebar.js" asp-append-version="true"></script>
+    <script src="~/js/Modal.js" asp-append-version="true"></script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        let cerrandoSesion = false;
+
+        function verificarEstadoOperacion() {
+            //https://tiusr24pl.cuc-carrera-ti.ac.cr/jokave/Auth/ObtenerEstadoOperacion
+            fetch('https://tiusr24pl.cuc-carrera-ti.ac.cr/jokave/Auth/ObtenerEstadoOperacion')
+                .then(response => response.json())
+                .then(data => {
+                    if ((data.estado === 2 || data.estado === 3) && !cerrandoSesion) {
+                        cerrandoSesion = true; 
+                        mostrarModal("La operación fue destruida o finalizo el tiempo maximo.");
+                        //https://tiusr24pl.cuc-carrera-ti.ac.cr/jokave/Home/Index
+                        //window.location.href = '/Home/Index'; 
+                    }
+                })
+                .catch(error => {
+                    console.error("Error al consultar el estado de la operación:", error);
+                });
+        }
+
+        setInterval(verificarEstadoOperacion, 20000); 
+
+        function actualizarFechaHora() {
+            const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const opcionesHora = { hour: '2-digit', minute: '2-digit', hour12: true };
+
+            const ahora = new Date();
+            const fecha = ahora.toLocaleDateString('es-ES', opcionesFecha);
+            const hora = ahora.toLocaleTimeString('es-ES', opcionesHora);
+
+            document.getElementById('date-time').textContent = `${fecha} ${hora}`;
+        }
+
+        actualizarFechaHora();
+        setInterval(actualizarFechaHora, 60000);
+         document.addEventListener("DOMContentLoaded", function () {
+            // almacenamiento local
+            const STORAGE_FECHA = "fechaInicio";
+            const STORAGE_DURACION = "tiempoMaximo";
+
+            //aqui intenta cargar desde el localstorage
+            let fechaInicioStr = localStorage.getItem(STORAGE_FECHA);
+            let tiempoMaximoMin = parseInt(localStorage.getItem(STORAGE_DURACION));
+            let intervalo;
+            //si el localsatorage no tiene nada usa TempData y guarda
+            if (!fechaInicioStr || isNaN(tiempoMaximoMin) || tiempoMaximoMin <= 0) {
+                const tempDataFecha = '@TempData["FechaInicio"]';
+                const tempDataTiempo = parseInt('@TempData["TiempoMaximo"]' || '0');
+
+                if (tempDataFecha && tempDataTiempo > 0) {
+                    fechaInicioStr = tempDataFecha;
+                    tiempoMaximoMin = tempDataTiempo;
+                    localStorage.setItem(STORAGE_FECHA, fechaInicioStr);
+                    localStorage.setItem(STORAGE_DURACION, tiempoMaximoMin);
+                }
+            }
+
+            // ejecuta el temporizador si hay valores validos
+            if (fechaInicioStr && tiempoMaximoMin > 0) {
+                const fechaInicio = new Date(fechaInicioStr);
+                const fechaFin = new Date(fechaInicio.getTime() + tiempoMaximoMin * 60000);
+
+                function actualizarContador() {
+                    const ahora = new Date();
+                    const diff = fechaFin - ahora;
+
+                    if (diff <= 0) {
+                        document.getElementById("countdown").innerText = "00:00";
+                        clearInterval(intervalo);
+                        //https://tiusr24pl.cuc-carrera-ti.ac.cr/jokave/Gerente/CerrarOperacion
+                        fetch('https://tiusr24pl.cuc-carrera-ti.ac.cr/jokave/Gerente/CerrarOperacion', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                        })
+                            .then(response => {
+                                if (!response.ok) throw new Error("Error en el cierre");
+                                return response.json();
+                            })
+                            .then(data => {
+                                mostrarModal("La operación fue cerrada");
+                            })
+                            .catch(error => {
+                                console.error("Error en el fetch:", error);
+                            });
+
+                        localStorage.removeItem(STORAGE_FECHA);
+                        localStorage.removeItem(STORAGE_DURACION);
+                        return;
+                    }
+
+                    const minutos = Math.floor(diff / 60000);
+                    const segundos = Math.floor((diff % 60000) / 1000);
+
+                    document.getElementById("countdown").innerText =
+                        `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+                }
+
+                actualizarContador();
+                intervalo = setInterval(actualizarContador, 1000);
+            }
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("cerrarOperacionForm");
+
+            if (form) {
+                form.addEventListener("submit", function () {
+
+                    localStorage.removeItem("fechaInicio");
+                    localStorage.removeItem("tiempoMaximo");
+
+
+                    const countdownElem = document.getElementById("countdown");
+                    if (countdownElem) {
+                        countdownElem.textContent = "00:00";
+                    }
+
+
+                    if (typeof intervalo !== "undefined") {
+                        clearInterval(intervalo);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+﻿@model List<WebApplication1.Models.ViewModels.PersonalViewModel>
+@{
+    ViewData["Title"] = "Personal";
+}
+
+<div class="personal-view">
+    <div class="tabs">
+        <button class="tab active" data-tab="chefs">Chefs</button>
+        <button class="tab" data-tab="meseros">Meseros</button>
+    </div>
+
+    <div class="content-grid">
+        <div class="staff-section">
+            @if (Model == null || !Model.Any())
+            {
+                <p>No hay datos para mostrar.</p>
+            }
+            else
+            {
+                <div style="overflow:auto; max-height: 400px;">
+
+            
+                <div class="staff-container chefs-tab">
+                    @foreach (var persona in Model.Where(p => p.Rol == 2))
+                    {
+                        var activoClase = persona.Activo ? "active" : "inactive";
+                        <div class="staff-card chef"
+                             data-nombre="@persona.Nombre"
+                             data-rol="@persona.Rol"
+                             data-activo="@persona.Activo.ToString().ToLower()"
+                             data-eficiencia="@persona.Eficiencia"
+                             data-energia="@persona.Energia"
+                             data-estres="@persona.Estres"
+                             style="cursor:pointer;">
+                            <h3>@persona.Nombre</h3>
+                            <p class="staff-role">Chef</p>
+                            <span class="status-badge @activoClase">@((persona.Activo) ? "Activo" : "Inactivo")</span>
+                        </div>
+
+                    }
+                </div>
+
+                <div class="staff-container meseros-tab" style="display: none;">
+                    @foreach (var persona in Model.Where(p => p.Rol == 3))
+                    {
+                        var activoClase = persona.Activo ? "active" : "inactive";
+                        <div class="staff-card mesero"
+                             data-nombre="@persona.Nombre"
+                             data-rol="@persona.Rol"
+                             data-activo="@persona.Activo.ToString().ToLower()"
+                             data-eficiencia="@persona.Eficiencia"
+                             data-energia="@persona.Energia"
+                             data-estres="@persona.Estres"
+                             style="cursor:pointer;">
+                            <h3>@persona.Nombre</h3>
+                            <p class="staff-role">Mesero</p>
+                            <span class="status-badge @activoClase">@((persona.Activo) ? "Activo" : "Inactivo")</span>
+                        </div>
+
+                    }
+                </div>
+                </div>
+            }
+        </div>
+
+        <div class="indicators-section">
+            <div class="indicators-card" id="indicadoresContainer">
+                <h3>Seleccione un colaborador</h3>
+                <p class="staff-subtitle"></p>
+
+                <div class="indicator">
+                    <label>Eficiencia</label>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="efficiency-fill" style="width: 0%; background-color: #9ACD32;"></div>
+                        <span class="progress-text" id="efficiency-text">0%</span>
+                    </div>
+                </div>
+
+                <div class="indicator">
+                    <label>Energía</label>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="energy-fill" style="width: 0%; background-color: #FF6B6B;"></div>
+                        <span class="progress-text" id="energy-text">0%</span>
+                    </div>
+                </div>
+
+                <div class="indicator">
+                    <label>Estrés</label>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="stress-fill" style="width: 0%; background-color: #FF4444;"></div>
+                        <span class="progress-text" id="stress-text">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Personal.js" asp-append-version="true"></script>
+}

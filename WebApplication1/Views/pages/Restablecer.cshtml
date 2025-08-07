@@ -1,0 +1,143 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restablecer Contraseña - JOKAVE</title>
+    <link rel="stylesheet" href="~/css/Restablecer.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="logo-text">Restaurante</div>
+            <div class="logo-subtitle">JOKAVE</div>
+        </div>
+
+        <!-- Estado de restablecimiento -->
+        <div class="reset-state" id="resetState">
+            <div class="icon-container">
+                <div class="icon">🔑</div>
+            </div>
+
+            <h1 class="title">Nueva Contraseña</h1>
+            <p class="subtitle">Crea una contraseña segura para tu cuenta</p>
+
+            <div class="token-status token-valid" id="tokenStatus">
+                ✅ Enlace válido - Puedes restablecer tu contraseña
+            </div>
+
+            <form asp-controller="Auth" asp-action="Restablecer" id="resetForm">
+                <div class="form-group">
+                    <label class="form-label" for="newPassword">Nueva contraseña</label>
+                    <input type="password"
+                           id="newPassword"
+                           name="newPassword"
+                           class="form-input"
+                           placeholder="Ingresa tu nueva contraseña"
+                           required>
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText"></div>
+                    <div class="error-message" id="passwordError"></div>
+                    <div class="success-message" id="passwordSuccess"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirmar contraseña</label>
+                    <input type="password"
+                           id="confirmPassword"
+                           class="form-input"
+                           placeholder="Confirma tu nueva contraseña"
+                           required>
+                    <div class="error-message" id="confirmError"></div>
+                    <div class="success-message" id="confirmSuccess"></div>
+                </div>
+
+                <div class="requirements">
+                    <div class="requirements-title">Requisitos de contraseña:</div>
+                    <div class="requirement" id="req-length">
+                        <div class="requirement-icon requirement-pending">✗</div>
+                        <span>Mínimo 8 caracteres</span>
+                    </div>
+                    <div class="requirement" id="req-uppercase">
+                        <div class="requirement-icon requirement-pending">✗</div>
+                        <span>Al menos una mayúscula</span>
+                    </div>
+                    <div class="requirement" id="req-lowercase">
+                        <div class="requirement-icon requirement-pending">✗</div>
+                        <span>Al menos una minúscula</span>
+                    </div>
+                    <div class="requirement" id="req-number">
+                        <div class="requirement-icon requirement-pending">✗</div>
+                        <span>Al menos un número</span>
+                    </div>
+                    <div class="requirement" id="req-special">
+                        <div class="requirement-icon requirement-pending">✗</div>
+                        <span>Al menos un carácter especial</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-btn" id="resetBtn" disabled>
+                    Restablecer Contraseña
+                </button>
+            </form>
+
+            <button class="secondary-btn" onclick="goToLogin()">
+                <span class="btn-icon">←</span>
+                <span>Volver al inicio de sesión</span>
+            </button>
+        </div>
+
+        <!-- Estado de éxito -->
+        <div class="success-state" id="successState">
+            <div class="icon-container">
+                <div class="icon">✅</div>
+            </div>
+
+            <h1 class="title">¡Contraseña Actualizada!</h1>
+            <p class="subtitle">Tu contraseña ha sido restablecida exitosamente</p>
+
+            <div class="token-status token-valid">
+                🎉 Ya puedes iniciar sesión con tu nueva contraseña
+            </div>
+
+            <button class="primary-btn" onclick="goToLogin()">
+                Iniciar Sesión
+            </button>
+
+            <div class="login-link">
+                <a href="#" onclick="goToLogin()">Ir al inicio de sesión</a>
+            </div>
+        </div>
+
+        <!-- Estado de enlace expirado -->
+        <div class="expired-state" id="expiredState">
+            <div class="icon-container">
+                <div class="icon">⏰</div>
+            </div>
+
+            <h1 class="title">Enlace Expirado</h1>
+            <p class="subtitle">Este enlace de recuperación ya no es válido</p>
+
+            <div class="token-status token-expired">
+                ❌ El enlace ha expirado o ya fue utilizado
+            </div>
+
+            <button class="primary-btn" onclick="requestNewLink()">
+                Solicitar Nuevo Enlace
+            </button>
+
+            <button class="secondary-btn" onclick="goToLogin()">
+                <span class="btn-icon">←</span>
+                <span>Volver al inicio de sesión</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="~/js/Restablecer.js" asp-append-version="true"> </script>
+</body>
+</html>

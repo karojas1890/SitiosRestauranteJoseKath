@@ -1,0 +1,119 @@
+﻿@model WebApplication1.Models.ViewModels.AsignacionOperacionViewModel
+@{
+    ViewData["Title"] = "Asignación e Inicio de Operaciones";
+}
+
+    <link rel="stylesheet" href="~/css/Modal.css" asp-append-version="true" />
+   
+
+
+<!--Modal para gestion de mensajes-->
+<div id="modalPersonalizado" class="modal-overlay">
+    <div class="modal-contenido">
+        <span class="modal-cerrar" onclick="cerrarModal()">&times;</span>
+        <h2 id="modalTitulo">Mensaje</h2>
+        <p id="modalTexto"></p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var titulo = "@(TempData["SuccessMessage"] != null ? "Exito" : "Error")";
+            var mensaje = "@(TempData["SuccessMessage"] ?? TempData["ErrorMessage"])";
+            mostrarModal(titulo, mensaje);
+        });
+    </script>
+}
+
+
+
+
+
+
+
+<div class="start-operation-section">
+    <form asp-controller="Gerente" asp-action="IniciarOperacion" method="post" class="form-operacion">
+        <input type="number" name="tiempoMaximo" placeholder="Tiempo Operación (minutos)" required class="input-tiempo" />
+        <button type="submit" class="btn-operacion iniciar">Iniciar Operación</button>
+    </form>
+
+    <form id="cerrarOperacionForm" asp-controller="Gerente" asp-action="CerrarOperacionManual" method="post" class="form-operacion">
+        <button type="submit" class="btn-operacion cerrar">Cerrar Operación</button>
+    </form>
+</div>
+
+<div class="assignment-view">
+    <div class="content-grid">
+        <div class="areas-section">
+            @foreach (var seccion in Model.Secciones)
+            {
+                <div class="area-card">
+                    <div class="area-header">
+                        <span class="area-icon">🏢</span>
+                        <div>
+                            <h3>@seccion.Nombre</h3>
+                            <p>Mesas: @(seccion.Mesas?.Count ?? 0)</p>
+                        </div>
+                    </div>
+                    <div class="tables-grid">
+                        @foreach (var mesa in seccion.Mesas ?? Enumerable.Empty<Mesas>())
+                        {
+                            <div class="table-item">Mesa @mesa.IdMesa<br>@mesa.Capacidad px</div>
+                        }
+                    </div>
+                    <div class="@(seccion.Mesas?.FirstOrDefault()?.MeseroAsignadoNavigation != null ? "assigned-waiter" : "unassigned-waiter")">
+                        Mesero Asignado:
+                        @(seccion.Mesas?.FirstOrDefault()?.MeseroAsignadoNavigation != null
+                            ? seccion.Mesas.First().MeseroAsignadoNavigation.Nombre + " " + seccion.Mesas.First().MeseroAsignadoNavigation.Apellido1
+                            : "Sin Asignar")
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="waiters-section">
+            <div class="waiters-card">
+                <div class="waiters-header">
+                    <span class="waiters-icon">👨‍💼</span>
+                    <span>Meseros Disponibles</span>
+                </div>
+
+
+                @foreach (var mesero in Model.Meseros)
+                {
+                    <div class="waiter-item">
+                        <div class="waiter-status active"></div>
+                        <div class="waiter-info">
+                            <strong>@mesero.NombreCompleto</strong>
+                            <p>Asignar a:</p>
+                            <div class="assignment-buttons">
+                                @foreach (var seccion in Model.Secciones)
+                                {
+                                    <form asp-controller="Gerente" asp-action="AsignarMeseroASeccion" method="post">
+                                        <input type="hidden" name="idMesero" value="@mesero.Id" />
+                                        <input type="hidden" name="idSeccion" value="@seccion.IdSeccion" />
+                                    <button  class="assign-btn" type="submit">
+                                        @seccion.Nombre
+                                    </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+      
+       
+
+    </script>
+}
+
+
+<script src="~/js/Modal.js" asp-append-version="true"></script>

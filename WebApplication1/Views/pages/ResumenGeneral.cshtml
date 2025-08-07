@@ -1,0 +1,121 @@
+﻿@model WebApplication1.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Resumen General";
+}
+<link rel="stylesheet" href="~/css/Modal.css" asp-append-version="true" />
+<!--Modal para gestion de mensajes-->
+<div id="modalPersonalizado" class="modal-overlay">
+    <div class="modal-contenido">
+        <span class="modal-cerrar" onclick="cerrarModal()">&times;</span>
+        <h2 id="modalTitulo">Mensaje</h2>
+        <p id="modalTexto"></p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null || TempData["ErrorMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var titulo = "@(TempData["SuccessMessage"] != null ? "Exito" : "Error")";
+            var mensaje = "@(TempData["SuccessMessage"] ?? TempData["ErrorMessage"])";
+            mostrarModal(titulo, mensaje);
+        });
+    </script>
+}
+
+<div class="summary-view">
+    <div class="summary-grid">
+
+        <!-- Estado del personal -->
+        <div class="summary-card">
+            <div class="card-header">
+                <span class="card-icon">👥</span>
+                <span>Estado del Personal</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">@Model.Activos</div>
+                    <div class="stat-label">Activos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">@Model.Descansando</div>
+                    <div class="stat-label">Descansando</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number red">@Model.Inactivos</div>
+                    <div class="stat-label">Inactivos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number orange">@Model.PromedioEficiencia %</div>
+                    <div class="stat-label">Eficiencia</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventario -->
+        <div style="overflow:auto;" class="summary-card">
+            <div class="card-header">
+                <span class="card-icon">📦</span>
+                <span>Inventario crítico</span>
+            </div>
+            <div class="inventory-items">
+                @foreach (var item in Model.InventarioCritico)
+                {
+                    var color = !item.Estado ? "#FF6B6B" : "#9ACD32";
+                    <div  class="inventory-item">
+                        <span>@item.Nombre</span>
+                        <div class="progress-bar small">
+                            <div class="progress-fill" style="width: @item.PorcentajeDisponible%; background-color: @color;"></div>
+                            <span class="progress-text">@item.PorcentajeDisponible%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Ventas -->
+        <div class="summary-card">
+            <div class="card-header">
+                <span class="card-icon">💰</span>
+                <span>Ventas del día</span>
+            </div>
+            <div class="sales-grid">
+                <div class="sale-item">
+                    <div class="sale-amount green">₡@Model.VentasTotales</div>
+                    <div class="sale-label">Ingresos</div>
+                </div>
+                <div class="sale-item">
+                    <div class="sale-amount blue">@Model.OrdenesProcesadas</div>
+                    <div class="sale-label">Órdenes procesadas</div>
+                </div>
+                <div class="sale-item">
+                    <div class="sale-amount orange">₡@Model.PromedioPorFactura</div>
+                    <div class="sale-label">Promedio por factura</div>
+                </div>
+                <div class="sale-item">
+                    <div class="sale-amount red">₡@Model.Perdidas</div>
+                    <div class="sale-label">Pérdidas</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Satisfacción -->
+        <div class="summary-card">
+            <div class="card-header">
+                <span class="card-icon">⭐</span>
+                <span>Satisfacción</span>
+            </div>
+            <div class="satisfaction-grid">
+                <div class="satisfaction-item">
+                    <div class="satisfaction-score">@Model.NivelSatisfaccionPromedio / 5</div>
+                    <div class="satisfaction-label">Calificaciones</div>
+                </div>
+                <div class="satisfaction-item">
+                    <div class="satisfaction-score">@Model.Reseñas</div>
+                    <div class="satisfaction-label">Reseñas hoy</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/js/Modal.js" asp-append-version="true"></script>
